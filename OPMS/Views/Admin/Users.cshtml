@@ -1,0 +1,27 @@
+@model List<(ApplicationUser User, IList<string> RoleNames)>
+@{
+    ViewData["Title"] = "Tài khoản";
+}
+<h3 class="mb-3">Tài khoản và phân quyền</h3>
+<table class="table table-sm bg-white">
+    <thead><tr><th>Email</th><th>Họ tên</th><th>Vai trò</th><th>Gán thêm vai trò</th></tr></thead>
+    <tbody>
+    @foreach (var row in Model)
+    {
+        <tr>
+            <td>@row.User.Email</td>
+            <td>@row.User.FullName</td>
+            <td>@string.Join(", ", row.RoleNames)</td>
+            <td>
+                <form asp-action="AddRole" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="userId" value="@row.User.Id" />
+                    <select name="role" class="form-select form-select-sm" style="max-width:180px">
+                        @foreach (var r in Roles.All) { <option value="@r">@r</option> }
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary">Gán</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

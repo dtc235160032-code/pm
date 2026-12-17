@@ -1,0 +1,102 @@
+@model MedicineFormVm
+@{
+    bool isEdit = ViewBag.IsEdit == true;
+    ViewData["Title"] = isEdit ? "Sửa thuốc" : "Thêm thuốc";
+    var cats = (List<Category>)ViewBag.Categories;
+}
+
+<h3 class="mb-3">@ViewData["Title"]</h3>
+
+<form method="post" class="card shadow-sm" style="max-width:640px">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Tên thuốc</label>
+            <input asp-for="Name" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ActiveIngredient" class="form-label">Hoạt chất</label>
+            <input asp-for="ActiveIngredient" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ImageUrl" class="form-label">Đường dẫn ảnh thuốc</label>
+            <input asp-for="ImageUrl" class="form-control"
+                   placeholder="/images/medicines/ten-anh.jpg"
+                   id="ImageUrl" />
+            <small class="text-muted">
+                Ví dụ: /images/medicines/otc-a.jpg
+            </small>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Xem trước ảnh</label>
+            <div>
+                <img id="previewImage"
+                     src="@Model.ImageUrl"
+                     alt="Ảnh xem trước thuốc"
+                     style="width:150px;height:150px;object-fit:contain;border:1px solid #ddd;border-radius:8px;"
+                     onerror="this.style.display='none'"
+                     onload="this.style.display='block'" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CategoryId" class="form-label">Danh mục</label>
+            <select asp-for="CategoryId" class="form-select">
+                <option value="0">-- Chọn --</option>
+                @foreach (var c in cats)
+                {
+                    <option value="@c.Id">@c.Name</option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Price" class="form-label">Giá bán (đ)</label>
+            <input asp-for="Price" class="form-control" type="number" step="1" />
+        </div>
+
+        <div class="form-check mb-2">
+            <input asp-for="IsPrescription" class="form-check-input" />
+            <label asp-for="IsPrescription" class="form-check-label">
+                Thuốc kê đơn (Rx) - tự động chặn bán online
+            </label>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="OnlineSaleAllowed" class="form-check-input" />
+            <label asp-for="OnlineSaleAllowed" class="form-check-label">
+                Cho phép bán trực tuyến
+            </label>
+        </div>
+
+        @if (!isEdit)
+        {
+            <div class="mb-3">
+                <label asp-for="InitialStock" class="form-label">Tồn kho ban đầu</label>
+                <input asp-for="InitialStock" class="form-control" type="number" min="0" />
+            </div>
+        }
+        else
+        {
+            <input type="hidden" asp-for="InitialStock" />
+            <p class="small text-muted">
+                Tồn kho chỉ thay đổi qua chức năng Nhập kho để luôn có bản ghi biến động.
+            </p>
+        }
+
+        <button class="btn btn-success">Lưu</button>
+        <a asp-action="Index" class="btn btn-link">Hủy</a>
+    </div>
+</form>
+
+<script>
+    document.getElementById("ImageUrl").addEventListener("input", function () {
+        var img = document.getElementById("previewImage");
+        img.src = this.value.trim();
+        img.style.display = this.value.trim() ? "block" : "none";
+    });
+</script>

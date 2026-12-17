@@ -1,0 +1,182 @@
+@model List<Medicine>
+@{
+    ViewData["Title"] = "Tra cứu thuốc";
+    var cats = (List<Category>)ViewBag.Categories;
+    int? selected = ViewBag.CategoryId;
+}
+
+<style>
+    .drug-image-box {
+        height: 190px;
+        background: #f7faf8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        border-bottom: 1px solid #e5eee8;
+    }
+
+    .drug-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .card-drug {
+        border: 1px solid #e1e9e3;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .card-drug:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.10) !important;
+        }
+
+    .drug-name {
+        font-size: 17px;
+        font-weight: 600;
+        min-height: 44px;
+    }
+
+        .drug-name a {
+            color: #1675d1;
+        }
+
+            .drug-name a:hover {
+                color: #198754;
+            }
+
+    .price {
+        color: #198754;
+        font-size: 18px;
+        font-weight: 700;
+    }
+</style>
+
+<h3 class="mb-3">Danh mục thuốc</h3>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <input name="q" value="@ViewBag.Q"
+               class="form-control"
+               placeholder="Tìm theo tên thuốc hoặc hoạt chất..." />
+    </div>
+
+    <div class="col-md-4">
+        <select name="categoryId" class="form-select">
+            <option value="">Tất cả danh mục</option>
+            @foreach (var c in cats)
+            {
+                <option value="@c.Id" selected="@(selected == c.Id)">
+                    @c.Name
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-2 d-grid">
+        <button class="btn btn-success">Tìm</button>
+    </div>
+</form>
+
+<p class="text-muted">
+    @Model.Count sản phẩm. Số lượng còn hàng chỉ mang tính tham khảo tại thời điểm tra cứu.
+</p>
+
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    @foreach (var m in Model)
+    {
+        var avail = m.Inventory?.Available ?? 0;
+
+        var imageUrl = string.IsNullOrWhiteSpace(m.ImageUrl)
+        ? Url.Content("~/images/medicines/medicine-default.svg")
+        : Url.Content(m.ImageUrl);
+
+        <div class="col">
+            <div class="card card-drug h-100 shadow-sm">
+
+                <a asp-action="Details"
+                   asp-route-id="@m.Id"
+                   class="text-decoration-none">
+
+                    <div class="drug-image-box">
+                        <img src="@imageUrl"
+                             alt="@m.Name"
+                             class="drug-image" />
+                    </div>
+                </a>
+
+                <div class="card-body">
+
+                    <h6 class="card-title drug-name">
+                        <a asp-action="Details"
+                           asp-route-id="@m.Id"
+                           class="text-decoration-none">
+                            @m.Name
+                        </a>
+                    </h6>
+
+                    <div class="small text-muted mb-2">
+                        @m.Category?.Name
+                    </div>
+
+                    <div class="price mb-2">
+                        @m.Price.ToString("N0") đ
+                    </div>
+
+                    <div class="small mb-2">
+                        Khả dụng: <strong>@avail</strong>
+                    </div>
+
+                    @if (!m.CanOrderOnline)
+                    {
+                        <span class="badge bg-danger">
+                            Bị chặn đặt mua trực tuyến
+                        </span>
+                    }
+                    else if (avail <= 0)
+                    {
+                        <span class="badge bg-secondary">
+                            Hết hàng
+                        </span>
+                    }
+                    else if (User.IsInRole(Roles.Customer))
+                    {
+                        <form asp-controller="Cart"
+                              asp-action="Add"
+                              method="post"
+                              class="d-flex gap-2">
+
+                            <input type="hidden"
+                                   name="medicineId"
+                                   value="@m.Id" />
+
+                            <input type="number"
+                                   name="qty"
+                                   value="1"
+                                   min="1"
+                                   max="100"
+                                   class="form-control form-control-sm"
+                                   style="width:80px" />
+
+                            <button class="btn btn-sm btn-success">
+                                Thêm vào giỏ
+                            </button>
+                        </form>
+                    }
+                    else if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-controller="Account"
+                           asp-action="Login"
+                           class="btn btn-sm btn-outline-success">
+                            Đăng nhập để đặt
+                        </a>
+                    }
+
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,36 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Đơn của tôi";
+    string? current = ViewBag.Status;
+    var statuses = new[] { OrderStatus.PendingReview, OrderStatus.Approved, OrderStatus.Shipping, OrderStatus.Delivered, OrderStatus.Rejected, OrderStatus.Cancelled, OrderStatus.Failed };
+}
+<h3 class="mb-3">Đơn hàng của tôi</h3>
+
+<form method="get" class="mb-3 d-flex gap-2" style="max-width:360px">
+    <select name="status" class="form-select">
+        <option value="">Tất cả trạng thái</option>
+        @foreach (var s in statuses)
+        {
+            <option value="@s" selected="@(current == s)">@s</option>
+        }
+    </select>
+    <button class="btn btn-outline-success">Lọc</button>
+</form>
+
+<table class="table table-sm bg-white">
+    <thead><tr><th>Mã</th><th>Ngày đặt (UTC)</th><th>Mặt hàng</th><th class="text-end">Tổng</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var o in Model)
+    {
+        <tr>
+            <td>#@o.Id</td>
+            <td>@o.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+            <td>@(string.Join(", ", o.Items.Select(i => $"{i.MedicineName} ×{i.Quantity}")))</td>
+            <td class="text-end">@o.Total.ToString("N0")</td>
+            <td><partial name="_Status" model="o.Status" /></td>
+            <td><a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-secondary">Chi tiết</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (Model.Count == 0) { <p class="text-muted">Chưa có đơn hàng.</p> }

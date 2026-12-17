@@ -1,0 +1,42 @@
+@model Order
+@{
+    ViewData["Title"] = $"Đơn #{Model.Id}";
+    var canCancel = Model.Status == OrderStatus.PendingReview || Model.Status == OrderStatus.Approved;
+}
+<a asp-action="Index" class="btn btn-link ps-0">&larr; Danh sách đơn</a>
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between">
+        <h4>Đơn #@Model.Id <partial name="_Status" model="Model.Status" /></h4>
+        @if (canCancel)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post"
+                  onsubmit="return confirm('Hủy đơn này?');">
+                <button class="btn btn-outline-danger">Hủy đơn</button>
+            </form>
+        }
+    </div>
+    <dl class="row mb-0 mt-2">
+        <dt class="col-sm-3">Người nhận</dt><dd class="col-sm-9">@Model.ReceiverName - @Model.Phone</dd>
+        <dt class="col-sm-3">Địa chỉ</dt><dd class="col-sm-9">@Model.Address</dd>
+        <dt class="col-sm-3">Hóa đơn</dt>
+        <dd class="col-sm-9">@if (Model.Invoice != null) { <partial name="_Status" model="Model.Invoice.State" /> } else { <span class="text-muted">Chưa lập</span> }</dd>
+        <dt class="col-sm-3">Giao nhận</dt>
+        <dd class="col-sm-9">@if (Model.Shipment != null) { <partial name="_Status" model="Model.Shipment.State" /> } else { <span class="text-muted">Chưa phân công</span> }</dd>
+        @if (Model.Status == OrderStatus.Rejected)
+        {
+            <dt class="col-sm-3">Lý do từ chối</dt><dd class="col-sm-9">@Model.ReviewNote</dd>
+        }
+    </dl>
+</div></div>
+
+<table class="table table-sm bg-white">
+    <thead><tr><th>Thuốc</th><th class="text-end">Đơn giá</th><th class="text-end">SL</th><th class="text-end">Thành tiền</th></tr></thead>
+    <tbody>
+    @foreach (var i in Model.Items)
+    {
+        <tr><td>@i.MedicineName</td><td class="text-end">@i.UnitPrice.ToString("N0")</td><td class="text-end">@i.Quantity</td><td class="text-end">@((i.UnitPrice * i.Quantity).ToString("N0"))</td></tr>
+    }
+    </tbody>
+    <tfoot><tr><th colspan="3" class="text-end">Tổng</th><th class="text-end">@Model.Total.ToString("N0") đ</th></tr></tfoot>
+</table>

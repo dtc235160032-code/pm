@@ -1,0 +1,22 @@
+@model List<StockMovement>
+@{
+    ViewData["Title"] = "Biến động kho";
+    var names = (Dictionary<int, string>)ViewBag.Names;
+}
+<h3 class="mb-3">Biến động kho (100 bản ghi gần nhất)</h3>
+<table class="table table-sm bg-white">
+    <thead><tr><th>#</th><th>Thời điểm (UTC)</th><th>Thuốc</th><th>Loại</th><th class="text-end">Số lượng</th><th>Đơn</th></tr></thead>
+    <tbody>
+    @foreach (var m in Model)
+    {
+        <tr>
+            <td>@m.Id</td>
+            <td>@m.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+            <td>@(names.GetValueOrDefault(m.MedicineId, "#" + m.MedicineId))</td>
+            <td>@m.Kind</td>
+            <td class="text-end">@m.Quantity</td>
+            <td>@(m.OrderId.HasValue ? "#" + m.OrderId : "—")</td>
+        </tr>
+    }
+    </tbody>
+</table>

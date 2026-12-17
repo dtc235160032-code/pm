@@ -1,0 +1,21 @@
+@model ConcurrencyResultVm
+@{
+    ViewData["Title"] = "Kết quả thử tranh chấp";
+    var pass = Model.Succeeded == Model.Stock && Model.FinalAvailable == 0 && Model.Other == 0;
+}
+<h3 class="mb-3">Kết quả thử tranh chấp tồn kho</h3>
+<div class="alert @(pass ? "alert-success" : "alert-danger")">
+    @(pass ? "ĐẠT: không bán vượt tồn kho." : "KHÔNG ĐẠT: kiểm tra lại cơ chế giữ tồn.")
+</div>
+<table class="table table-sm bg-white" style="max-width:520px">
+    <tr><th>Thuốc thử</th><td>@Model.MedicineName</td></tr>
+    <tr><th>Số yêu cầu đồng thời</th><td>@Model.Requests</td></tr>
+    <tr><th>Tồn ban đầu</th><td>@Model.Stock</td></tr>
+    <tr><th>Đặt thành công</th><td>@Model.Succeeded</td></tr>
+    <tr><th>Báo hết hàng (rollback)</th><td>@Model.OutOfStock</td></tr>
+    <tr><th>Lỗi khác</th><td>@Model.Other</td></tr>
+    <tr><th>Tồn thực / Đã giữ / Khả dụng cuối</th><td>@Model.FinalOnHand / @Model.FinalReserved / @Model.FinalAvailable</td></tr>
+    <tr><th>Thời gian</th><td>@Model.ElapsedMs ms (tổng cho cả lượt, không phải P95)</td></tr>
+</table>
+<a asp-action="Concurrency" class="btn btn-outline-secondary">Chạy lại</a>
+<a asp-action="AuditLogs" class="btn btn-outline-success">Xem nhật ký</a>

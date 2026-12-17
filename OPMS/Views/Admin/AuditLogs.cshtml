@@ -1,0 +1,18 @@
+@model List<AuditLog>
+@{
+    ViewData["Title"] = "Nhật ký hệ thống";
+}
+<h3 class="mb-3">Nhật ký nghiệp vụ (100 bản ghi gần nhất)</h3>
+<form method="get" class="d-flex gap-2 mb-3" style="max-width:420px">
+    <input name="q" value="@ViewBag.Q" class="form-control" placeholder="Lọc theo hành động / người thực hiện / nội dung" />
+    <button class="btn btn-outline-success">Lọc</button>
+</form>
+<table class="table table-sm bg-white">
+    <thead><tr><th>#</th><th>Thời điểm (UTC)</th><th>Người thực hiện</th><th>Hành động</th><th>Chi tiết</th></tr></thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr><td>@a.Id</td><td>@a.At.ToString("dd/MM/yyyy HH:mm:ss")</td><td>@a.Actor</td><td>@a.Action</td><td>@a.Detail</td></tr>
+    }
+    </tbody>
+</table>

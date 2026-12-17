@@ -1,0 +1,81 @@
+@model WorkVm
+@{
+    ViewData["Title"] = "Xử lý đơn";
+}
+
+@if (User.IsInRole(Roles.Pharmacist))
+{
+    <h4 class="mb-3">Đơn chờ dược sĩ duyệt (@Model.PendingReview.Count)</h4>
+    @if (Model.PendingReview.Count == 0) { <p class="text-muted">Không có đơn chờ duyệt.</p> }
+    @foreach (var o in Model.PendingReview)
+    {
+        <div class="card shadow-sm mb-3"><div class="card-body">
+            <div class="d-flex justify-content-between">
+                <strong>Đơn #@o.Id</strong>
+                <span class="text-muted small">@o.CreatedAt.ToString("dd/MM/yyyy HH:mm") UTC</span>
+            </div>
+            <div class="small mb-2">@o.ReceiverName - @o.Phone - @o.Address</div>
+            <ul class="mb-2">
+                @foreach (var i in o.Items) { <li>@i.MedicineName ×@i.Quantity (@i.UnitPrice.ToString("N0") đ)</li> }
+            </ul>
+            <div class="mb-2">Tổng: <strong>@o.Total.ToString("N0") đ</strong></div>
+            <form asp-action="Review" method="post" class="row g-2">
+                <input type="hidden" name="id" value="@o.Id" />
+                <div class="col-md-6"><input name="note" class="form-control form-control-sm" placeholder="Ghi chú / lý do (bắt buộc khi từ chối)" maxlength="500" /></div>
+                <div class="col-auto"><button name="approve" value="true" class="btn btn-sm btn-success">Duyệt</button></div>
+                <div class="col-auto"><button name="approve" value="false" class="btn btn-sm btn-outline-danger">Từ chối</button></div>
+            </form>
+        </div></div>
+    }
+}
+
+@if (User.IsInRole(Roles.Staff) || User.IsInRole(Roles.Admin))
+{
+    <h4 class="mt-4 mb-3">Đơn đã duyệt, chờ phân công giao nhận (@Model.ToAssign.Count)</h4>
+    @if (Model.ToAssign.Count == 0) { <p class="text-muted">Không có đơn cần phân công.</p> }
+    @foreach (var o in Model.ToAssign)
+    {
+        <div class="card shadow-sm mb-3"><div class="card-body">
+            <div><strong>Đơn #@o.Id</strong> - @o.ReceiverName - @o.Address
+                @if (o.Invoice != null) { <span class="ms-2"><partial name="_Status" model="o.Invoice.State" /></span> }
+            </div>
+            <div class="small mb-2">@(string.Join(", ", o.Items.Select(i => $"{i.MedicineName} ×{i.Quantity}")))</div>
+            <form asp-action="Assign" method="post" class="d-flex gap-2">
+                <input type="hidden" name="id" value="@o.Id" />
+                <select name="shipperId" class="form-select form-select-sm" style="max-width:300px" required>
+                    <option value="">-- Chọn nhân viên giao nhận --</option>
+                    @foreach (var s in Model.Shippers) { <option value="@s.Id">@s.Email</option> }
+                </select>
+                <button class="btn btn-sm btn-primary">Phân công</button>
+            </form>
+        </div></div>
+    }
+}
+
+@if (User.IsInRole(Roles.Shipper))
+{
+    <h4 class="mt-4 mb-3">Vận đơn của tôi (@Model.MyDeliveries.Count)</h4>
+    @if (Model.MyDeliveries.Count == 0) { <p class="text-muted">Chưa có vận đơn nào được giao cho bạn.</p> }
+    @foreach (var o in Model.MyDeliveries)
+    {
+        var shState = o.Shipment?.State ?? "";
+        <div class="card shadow-sm mb-3"><div class="card-body">
+            <div><strong>Đơn #@o.Id</strong> - @o.ReceiverName - @o.Phone - @o.Address
+                <span class="ms-2"><partial name="_Status" model="shState" /></span>
+            </div>
+            <div class="small mb-2">@(string.Join(", ", o.Items.Select(i => $"{i.MedicineName} ×{i.Quantity}"))) - Thu COD: <strong>@o.Total.ToString("N0") đ</strong></div>
+            <form asp-action="Ship" method="post" class="d-flex gap-2">
+                <input type="hidden" name="id" value="@o.Id" />
+                @if (shState == ShipmentState.Assigned)
+                {
+                    <button name="action" value="pickup" class="btn btn-sm btn-primary">Nhận hàng tại kho</button>
+                }
+                else
+                {
+                    <button name="action" value="deliver" class="btn btn-sm btn-success">Giao thành công (thu COD)</button>
+                    <button name="action" value="fail" class="btn btn-sm btn-outline-danger">Giao thất bại</button>
+                }
+            </form>
+        </div></div>
+    }
+}

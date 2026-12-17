@@ -1,0 +1,24 @@
+@model Medicine
+@{
+    ViewData["Title"] = Model.Name;
+    var avail = Model.Inventory?.Available ?? 0;
+}
+
+<a asp-action="Index" class="btn btn-link ps-0">&larr; Quay lại danh mục</a>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h4>@Model.Name</h4>
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Danh mục</dt><dd class="col-sm-9">@Model.Category?.Name</dd>
+            <dt class="col-sm-3">Hoạt chất</dt><dd class="col-sm-9">@(Model.ActiveIngredient ?? "—")</dd>
+            <dt class="col-sm-3">Giá bán</dt><dd class="col-sm-9">@Model.Price.ToString("N0") đ</dd>
+            <dt class="col-sm-3">Phân loại</dt><dd class="col-sm-9">@(Model.IsPrescription ? "Thuốc kê đơn (Rx)" : "Không kê đơn (OTC)")</dd>
+            <dt class="col-sm-3">Khả dụng</dt><dd class="col-sm-9">@avail</dd>
+            <dt class="col-sm-3">Đặt trực tuyến</dt>
+            <dd class="col-sm-9">
+                @if (Model.CanOrderOnline) { <span class="badge bg-success">Được phép</span> }
+                else { <span class="badge bg-danger">Bị chặn đặt mua trực tuyến</span> }
+            </dd>
+        </dl>
+    </div>
+</div>

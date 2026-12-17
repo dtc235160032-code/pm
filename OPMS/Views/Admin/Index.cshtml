@@ -1,0 +1,34 @@
+@model DashboardDto
+@{
+    ViewData["Title"] = "Thống kê";
+}
+<h3 class="mb-3">Bảng điều khiển quản trị</h3>
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Mặt hàng đang bán</div><div class="fs-3">@Model.MedicineCount</div></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Tổng số đơn</div><div class="fs-3">@Model.OrderCount</div></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Đơn đã giao</div><div class="fs-3">@Model.DeliveredCount</div></div></div></div>
+    <div class="col-md-3"><div class="card shadow-sm"><div class="card-body"><div class="text-muted small">Doanh thu COD đã thu</div><div class="fs-3">@Model.CodPaidRevenue.ToString("N0") đ</div></div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-5">
+        <h5>Đơn theo trạng thái</h5>
+        <table class="table table-sm bg-white">
+            @foreach (var kv in Model.OrdersByStatus.OrderBy(k => k.Key))
+            {
+                <tr><td><partial name="_Status" model="kv.Key" /></td><td class="text-end">@kv.Value</td></tr>
+            }
+            @if (Model.OrdersByStatus.Count == 0) { <tr><td class="text-muted">Chưa có đơn.</td></tr> }
+        </table>
+    </div>
+    <div class="col-md-7">
+        <h5>Cảnh báo tồn thấp (khả dụng ≤ 5)</h5>
+        <table class="table table-sm bg-white">
+            <thead><tr><th>Thuốc</th><th class="text-end">Tồn thực</th><th class="text-end">Đã giữ</th><th class="text-end">Khả dụng</th></tr></thead>
+            @foreach (var i in Model.LowStock)
+            {
+                <tr><td>@i.Medicine?.Name</td><td class="text-end">@i.QuantityOnHand</td><td class="text-end">@i.QuantityReserved</td><td class="text-end">@i.Available</td></tr>
+            }
+        </table>
+    </div>
+</div>

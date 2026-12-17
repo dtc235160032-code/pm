@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Thử tranh chấp tồn kho";
+}
+<h3 class="mb-3">Thử tranh chấp tồn kho (QAS-2)</h3>
+<p>Hệ thống tạo một thuốc thử với số tồn cho trước, sau đó bắn đồng thời N yêu cầu đặt 1 đơn vị.
+   Kỳ vọng: số đơn thành công đúng bằng số tồn, phần còn lại báo hết hàng, tồn khả dụng cuối cùng bằng 0 (không âm).</p>
+<form asp-action="ConcurrencyRun" method="post" class="row g-3" style="max-width:480px">
+    <div class="col-6"><label class="form-label">Số yêu cầu đồng thời</label><input name="requests" type="number" value="50" min="2" max="200" class="form-control" /></div>
+    <div class="col-6"><label class="form-label">Tồn kho ban đầu</label><input name="stock" type="number" value="10" min="1" max="1000" class="form-control" /></div>
+    <div class="col-12"><button class="btn btn-danger">Chạy thử</button></div>
+</form>
+<p class="small text-muted mt-3">Chỉ chạy ở môi trường Development. Mỗi lần chạy tạo thêm dữ liệu thử trong CSDL demo.</p>
